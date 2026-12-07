@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAWAEH SOHAR - Quotation</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#eef1f2;color:#222}
+nav{background:#123b83;color:white;padding:15px;font-size:20px;font-weight:bold}
+.actions{display:flex;gap:8px;flex-wrap:wrap;padding:12px}
+button{padding:11px 15px;border:0;border-radius:5px;background:#167b55;color:white;font-weight:bold}
+button.secondary{background:#31558c}
+button.danger{background:#b73535}
+main{max-width:1000px;margin:auto;padding:12px}
+input,select,textarea{width:100%;padding:9px;border:1px solid #aaa;border-radius:3px;font-size:14px}
+label{font-size:12px;font-weight:bold;display:block;margin:8px 0 4px}
+.paper{background:white;padding:20px;margin-top:12px;box-shadow:0 2px 8px #bbb}
+.company{text-align:center;color:#153d91;font-size:23px;font-weight:bold}
+.details{color:#b12d2d;font-weight:bold;font-size:12px;line-height:1.8}
+.line{border-top:3px solid #222;margin:8px 0}
+.heading{text-align:center;color:#173d91;text-decoration:underline;font-size:22px;font-weight:bold;margin:12px}
+.top{display:grid;grid-template-columns:2fr 1fr;gap:5px}
+.panel{border:1px solid #9a4444;padding:7px;min-height:100px}
+.green{background:#65c9a7;font-weight:bold;padding:5px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+th,td{border:1px solid #854747;padding:7px 4px;text-align:center}
+th{background:#fff}
+td.desc{text-align:left}
+.summary{margin-left:auto;width:55%;font-size:13px}
+.summary div{display:flex;justify-content:space-between;padding:4px}
+.net{border-top:2px solid #222;font-weight:bold}
+.words{font-size:12px;font-weight:bold;border-top:1px solid #555;padding:8px 0}
+.terms{margin-top:15px;min-height:90px;border:1px solid #999}
+.signature{margin-top:35px;font-size:12px}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.itemform{border:1px solid #ccc;padding:10px;margin:8px 0;background:#fafafa}
+.history{background:white;padding:12px;margin-top:12px}
+.history button{margin:3px}
+@media(max-width:600px){
+.paper{padding:9px}.company{font-size:18px}
+.details{font-size:10px}.top{grid-template-columns:1fr 1fr}
+table{font-size:10px}th,td{padding:4px 2px}
+.summary{width:75%}
+}
+@media print{
+body{background:white}
+nav,.actions,.editor,.history,.no-print{display:none!important}
+main{padding:0;max-width:none}
+.paper{box-shadow:none;margin:0;padding:12px}
+@page{size:A4;margin:10mm}
+}
+</style>
+</head>
+<body>
+<nav>RAWAEH SOHAR INTERNATIONAL L.L.C</nav>
+<div class="actions">
+<button onclick="newQuote()">+ New Quotation</button>
+<button onclick="saveQuote()">Save Quotation</button>
+<button onclick="window.print()">Download / Print PDF</button>
+<button class="secondary" onclick="showHistory()">Quotation History</button>
+</div>
+<main>
+<section class="editor">
+<h3>Quotation Details</h3>
+<div class="formgrid">
+<div><label>Customer Name</label><input id="customer" placeholder="Customer name"></div>
+<div><label>Mobile</label><input id="mobile" placeholder="Mobile number"></div>
+<div><label>Quotation Number</label><input id="number"></div>
+<div><label>Date</label><input id="date" type="date"></div>
+<div><label>Prepared By</label><input id="prepared" value="RINSH"></div>
+<div><label>Reference Number</label><input id="refno"></div>
+</div>
+<h3>Items</h3>
+<div id="items"></div>
+<button onclick="addItem()">+ Add Item</button>
+</section>
+
+<section class="paper" id="printArea">
+<div class="company">RAWAEH SOHAR INTERNATIONAL L.L.C</div>
+<div class="details">
+C.R. No1/64483/1 &nbsp; PB NO : 713 &nbsp; PCODE : 121 &nbsp; Location : AL HAIL - OMAN<br>
+Mobile 94201679 &nbsp; Tele : 79743123<br>
+Email rawaehsohar111@gmail.com &nbsp; Tax No : 8544099 &nbsp; VAT RegNo : OM1100106738
+</div>
+<div class="line"></div>
+<div class="heading">Quotation</div>
+<div class="top">
+<div class="panel">
+<div class="green">To :</div>
+<div id="pCustomer" style="padding:8px 0"> </div>
+<br>MOBILE : <span id="pMobile"></span>
+</div>
+<div class="panel">
+<div class="green">Voucher</div>
+<b>VrNo :</b> <span id="pNumber"></span><br><br>
+<b>Date :</b> <span id="pDate"></span><br><br>
+Refno : <span id="pRef"></span><br><br>
+Prepared By : [ <span id="pPrepared">RINSH</span> ]
+</div>
+</div>
+<table>
+<thead><tr>
+<th>Sr No</th><th>Barcode</th><th>Item Description</th>
+<th>Qty</th><th>Unit</th><th>Rate<br>Ro.</th>
+<th>Disc.</th><th>Amount<br>Ro.</th><th>VAT</th>
+</tr></thead>
+<tbody id="printItems"></tbody>
+</table>
+<div class="summary">
+<div><b>Total</b><b id="subtotal">0.000</b><b id="totalVat">0.000</b></div>
+<div><span>Total Ex. Vat</span><span id="exVat">0.000</span></div>
+<div><span>Add VAT</span><span id="vat">0.000</span></div>
+<div><b>Total Inc. Vat</b><b id="incVat">0.000</b></div>
+<div><span>Less Discount</span><span id="discount">0.000</span></div>
+<div class="net"><span>Net Total</span><b id="net">0.000</b></div>
+</div>
+<div class="words">Amount In Words : <span id="words">Zero Rial Omani Only</span></div>
+<div class="terms">
+<div class="green">Terms &amp; Conditions</div>
+<div id="pTerms" style="padding:8px;white-space:pre-wrap"></div>
+</div>
+<div class="editor">
+<label>Terms & Conditions</label>
+<textarea id="terms" rows="3" oninput="render()"></textarea>
+</div>
+<div class="signature">................................................<br>
+&nbsp;&nbsp;Signature Of Authorized Person :</div>
+</section>
+
+<section class="history" id="history" style="display:none">
+<h3>Saved Quotations</h3>
+<div id="historyList"></div>
+</section>
+</main>
+<script>
+let items=[];
+let editing=false;
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toFixed(3);
+function nextNumber(){
+let last=Number(localStorage.getItem('rawaehlast')||3895)+1;
+return '2026QT'+last;
+}
+function setToday(){
+let d=new Date();
+$('date').value=d.toISOString().slice(0,10);
+}
+function newQuote(){
+editing=false;
+$('customer').value='';
+$('mobile').value='';
+$('number').value=nextNumber();
+$('refno').value='';
+$('prepared').value='RINSH';
+$('terms').value='';
+items=[];
+addItem();
+render();
+}
+function addItem(data={}){
+items.push({barcode:data.barcode||'',description:data.description||'',qty:data.qty||1,unit:data.unit||'PCS',rate:data.rate||0,disc:data.disc||0});
+render();
+}
+function updateItem(i,key,value){
+items[i][key]=value;
+render();
+}
+function removeItem(i){items.splice(i,1);render();}
+function amount(x){return Math.max(0,(Number(x.qty)||0)*(Number(x.rate)||0)-(Number(x.disc)||0));}
+function render(){
+let html='';
+items.forEach((x,i)=>{
+html+=`<div class="itemform">
+<b>Item ${i+1}</b>
+<label>Barcode</label><input value="${x.barcode}" onchange="updateItem(${i},'barcode',this.value)">
+<label>Description</label><textarea onchange="updateItem(${i},'description',this.value)">${x.description}</textarea>
+<div class="formgrid">
+<div><label>Quantity</label><input type="number" step="0.001" value="${x.qty}" onchange="updateItem(${i},'qty',this.value)"></div>
+<div><label>Unit</label><input value="${x.unit}" onchange="updateItem(${i},'unit',this.value)"></div>
+<div><label>Rate OMR</label><input type="number" step="0.001" value="${x.rate}" onchange="updateItem(${i},'rate',this.value)"></div>
+<div><label>Discount OMR</label><input type="number" step="0.001" value="${x.disc}" onchange="updateItem(${i},'disc',this.value)"></div>
+</div><button class="danger" onclick="removeItem(${i})">Remove Item</button>
+</div>`;
+});
+$('items').innerHTML=html;
+$('pCustomer').textContent=$('customer').value;
+$('pMobile').textContent=$('mobile').value;
+$('pNumber').textContent=$('number').value;
+$('pDate').textContent=$('date').value;
+$('pRef').textContent=$('refno').value;
+$('pPrepared').textContent=$('prepared').value;
+$('pTerms').textContent=$('terms').value;
+let body='',subtotal=0,vat=0,discount=0;
+items.forEach((x,i)=>{
+let a=amount(x),v=a*.05;
+subtotal+=a;vat+=v;discount+=Number(x.disc)||0;
+body+=`<tr><td>${i+1}</td><td>${x.barcode}</td><td class="desc">${x.description}</td><td>${Number(x.qty).toFixed(3)}</td><td>${x.unit}</td><td>${money(x.rate)}</td><td>${money(x.disc)}</td><td>${money(a)}</td><td>${money(v)}</td></tr>`;
+});
+$('printItems').innerHTML=body;
+$('subtotal').textContent=money(subtotal);
+$('totalVat').textContent=money(vat);
+$('exVat').textContent=money(subtotal);
+$('vat').textContent=money(vat);
+$('incVat').textContent=money(subtotal+vat);
+$('discount').textContent=money(discount);
+$('net').textContent=money(subtotal+vat);
+$('words').textContent=money(subtotal+vat)+' Omani Rial Only';
+}
+function saveQuote(){
+let q={number:$('number').value,customer:$('customer').value,mobile:$('mobile').value,date:$('date').value,refno:$('refno').value,prepared:$('prepared').value,terms:$('terms').value,items:items};
+if(!q.number){alert('Quotation number required');return;}
+let all=JSON.parse(localStorage.getItem('rawaequotes')||'[]');
+let index=all.findIndex(x=>x.number===q.number);
+if(index>=0)all[index]=q;else all.push(q);
+localStorage.setItem('rawaequotes',JSON.stringify(all));
+let n=parseInt(q.number.replace('2026QT',''));
+if(n>=3895)localStorage.setItem('rawaehlast',n);
+alert('Quotation saved successfully');
+}
+function showHistory(){
+$('history').style.display='block';
+let all=JSON.parse(localStorage.getItem('rawaequotes')||'[]');
+$('historyList').innerHTML=all.length?all.map(q=>`<div style="border-bottom:1px solid #ccc;padding:8px">
+<b>${q.number}</b> - ${q.customer} - ${q.date}
+<button onclick="editQuote('${q.number}')">Edit</button>
+<button class="danger" onclick="deleteQuote('${q.number}')">Delete</button>
+</div>`).join(''):'No saved quotations yet';
+$('history').scrollIntoView();
+}
+function editQuote(number){
+let q=JSON.parse(localStorage.getItem('rawaequotes')||'[]').find(x=>x.number===number);
+if(!q)return;
+$('number').value=q.number;$('customer').value=q.customer;$('mobile').value=q.mobile;
+$('date').value=q.date;$('refno').value=q.refno;$('prepared').value=q.prepared;
+$('terms').value=q.terms;items=q.items||[];render();
+window.scrollTo(0,0);
+}
+function deleteQuote(number){
+if(!confirm('Delete this quotation?'))return;
+let all=JSON.parse(localStorage.getItem('rawaequotes')||'[]').filter(x=>x.number!==number);
+localStorage.setItem('rawaequotes',JSON.stringify(all));showHistory();
+}
+['customer','mobile','number','date','refno','prepared','terms'].forEach(id=>$(id).addEventListener('input',render));
+setToday();
+newQuote();
+</script>
+</body>
+</html>
